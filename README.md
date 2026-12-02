@@ -12,13 +12,9 @@ The example agent is a support assistant for a demo store: it looks up orders wi
 
 The button reads [`render.yaml`](render.yaml) and asks for `OPENAI_API_KEY` (and optionally `OPENAI_MODEL`). Any host that runs a long-lived Node process works the same way.
 
-Then point a Keiki agent at the deployed route:
+Then point a Keiki agent at the deployed route. In the [Keiki dashboard](https://onkeiki.com), open the agent, set its harness to external, choose push and set the endpoint URL to `https://your-app.example.com/keiki/turn` (or set `harness` and `harness_config` with the [developer API](https://onkeiki.com/docs/external-harness)). [Attach an iMessage line](https://onkeiki.com/docs/channels#imessage-lines) to the agent and text it.
 
-```sh
-npx @onkeiki/cli init --dispatch-url https://your-app.example.com/keiki/turn
-```
-
-`init` signs you in, sets the agent's dispatch URL and writes `KEIKI_SIGNING_SECRET` to `.env`. Copy that value into your host's environment and redeploy, or leave it unset and the server verifies Keiki's Ed25519 platform signature instead. [Attach an iMessage line](https://onkeiki.com/docs/channels#imessage-lines) to the agent and text it.
+The server verifies Keiki's Ed25519 platform signature, so no secret is needed. To use a signing secret instead, generate one on the same page and set it as `KEIKI_SIGNING_SECRET` on your host.
 
 Run it locally:
 
@@ -26,7 +22,7 @@ Run it locally:
 cp .env.example .env         # add OPENAI_API_KEY
 npm install
 npm run dev                  # http://localhost:3000
-npx @onkeiki/cli init        # use a tunnel URL (e.g. ngrok or cloudflared) ending in /keiki/turn
+cloudflared tunnel --url http://localhost:3000   # set <tunnel URL>/keiki/turn as the agent's endpoint
 ```
 
 ## How a text becomes a reply
@@ -77,7 +73,7 @@ export const agent = new Agent<TurnContext>({
 | --- | --- | --- |
 | `OPENAI_API_KEY` | yes | Key the Agents SDK uses for the model and for exporting traces to the OpenAI dashboard. |
 | `OPENAI_MODEL` | no | Model for both agents. Defaults to the Agents SDK default. |
-| `KEIKI_SIGNING_SECRET` | no | Agent signing secret from `npx @onkeiki/cli init`. When unset, Keiki's platform signature is verified instead. |
+| `KEIKI_SIGNING_SECRET` | no | Optional agent signing secret, generated in the Keiki dashboard. When unset, Keiki's platform signature is verified instead. |
 | `PORT` | no | Port to listen on. Defaults to `3000`. |
 
 ## Test
