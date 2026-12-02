@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: imessage-openai-agents-sdk
+    runtime: node
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        sync: false
+      - key: KEIKI_SIGNING_SECRET
+        sync: false

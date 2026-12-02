@@ -1,0 +1,29 @@
+{
+  "name": "imessage-openai-agents-sdk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Put your product in iMessage: an OpenAI Agents SDK agent that answers iMessage conversations through Keiki.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --watch src/server.ts",
+    "build": "tsc",
+    "start": "node --env-file-if-exists=.env dist/server.js",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@onkeiki/channels": "^0.1.7",
+    "@openai/agents": "^0.23.1",
+    "hono": "^4.13.23",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "^5.9.3"
+  }
+}
