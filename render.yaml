@@ -10,5 +10,7 @@ services:
         sync: false
       - key: OPENAI_MODEL
         sync: false
+      - key: KEIKI_AGENT_ID
+        sync: false
       - key: KEIKI_SIGNING_SECRET
         sync: false

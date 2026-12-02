@@ -13,6 +13,8 @@ const running = new Map<string, AbortController>()
 // right away, and answer in the background through the turn API.
 // With KEIKI_SIGNING_SECRET set, the request is checked against it; without it, against
 // Keiki's Ed25519 platform signature, and the turn token Keiki sends authenticates the reply.
+// The platform signature proves Keiki sent the turn, not which agent it is for, so
+// KEIKI_AGENT_ID limits the server to your agent.
 export async function keikiTurn(request: Request): Promise<Response> {
   let verified
   try {
@@ -27,6 +29,10 @@ export async function keikiTurn(request: Request): Promise<Response> {
     if (error instanceof KeikiTurnKeysUnavailableError) return Response.json({ error: 'turn_keys_unavailable' }, { status: 503 })
     throw error
   }
+
+  const agentId = process.env.KEIKI_AGENT_ID
+  const forAgent = verified.kind === 'turn' ? verified.turn.agentId : verified.kind === 'cancelled' ? verified.cancelled.agentId : undefined
+  if (agentId && forAgent !== undefined && forAgent !== agentId) return Response.json({ error: 'unknown_agent' }, { status: 401 })
 
   if (verified.kind === 'turn') {
     const { turn, turnToken } = verified

@@ -10,11 +10,11 @@ The example agent is a support assistant for a demo store: it looks up orders wi
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/nizzyabi/imessage-openai-agents-sdk)
 
-The button reads [`render.yaml`](render.yaml) and asks for `OPENAI_API_KEY` (and optionally `OPENAI_MODEL`). Any host that runs a long-lived Node process works the same way.
+The button reads [`render.yaml`](render.yaml) and asks for `OPENAI_API_KEY`, plus `OPENAI_MODEL`, `KEIKI_AGENT_ID` and `KEIKI_SIGNING_SECRET`, which can stay empty until you have the agent. Any host that runs a long-lived Node process works the same way.
 
 Then point a Keiki agent at the deployed route. In the [Keiki dashboard](https://onkeiki.com), open the agent, set its harness to external, choose push and set the endpoint URL to `https://your-app.example.com/keiki/turn` (or set `harness` and `harness_config` with the [developer API](https://onkeiki.com/docs/external-harness)). [Attach an iMessage line](https://onkeiki.com/docs/channels#imessage-lines) to the agent and text it.
 
-The server verifies Keiki's Ed25519 platform signature, so no secret is needed. To use a signing secret instead, generate one on the same page and set it as `KEIKI_SIGNING_SECRET` on your host.
+The server verifies Keiki's Ed25519 platform signature, so no secret is needed. That signature proves the turn came from Keiki, not which agent sent it, so set `KEIKI_AGENT_ID` to your agent's ID and the server rejects turns for any other agent. Or generate a signing secret on the same page and set it as `KEIKI_SIGNING_SECRET`, which ties requests to your agent by itself.
 
 Run it locally:
 
@@ -74,6 +74,7 @@ export const agent = new Agent<TurnContext>({
 | `OPENAI_API_KEY` | yes | Key the Agents SDK uses for the model and for exporting traces to the OpenAI dashboard. |
 | `OPENAI_MODEL` | no | Model for both agents. Defaults to the Agents SDK default. |
 | `KEIKI_SIGNING_SECRET` | no | Optional agent signing secret, generated in the Keiki dashboard. When unset, Keiki's platform signature is verified instead. |
+| `KEIKI_AGENT_ID` | recommended | Your agent's ID. Turns for other agents get `401 unknown_agent`. Set this or `KEIKI_SIGNING_SECRET` before going live. |
 | `PORT` | no | Port to listen on. Defaults to `3000`. |
 
 ## Test

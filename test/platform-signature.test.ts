@@ -59,3 +59,27 @@ test('rejects a platform signature when the turn token was swapped', async () =>
   const res = await app.request('/keiki/turn', { method: 'POST', ...request })
   assert.equal(res.status, 401)
 })
+
+test('rejects a turn for another agent when KEIKI_AGENT_ID is set', async () => {
+  const { app } = await import('../src/app.ts')
+  process.env.KEIKI_AGENT_ID = 'agent_mine'
+  try {
+    const res = await app.request('/keiki/turn', { method: 'POST', ...signed(cancellation, { turnToken: '' }) })
+    assert.equal(res.status, 401)
+    assert.deepEqual(await res.json(), { error: 'unknown_agent' })
+    const mine = await app.request('/keiki/turn', { method: 'POST', ...signed({ ...cancellation, agentId: 'agent_mine' }, { turnToken: '' }) })
+    assert.equal(mine.status, 202)
+  } finally {
+    delete process.env.KEIKI_AGENT_ID
+  }
+})
+
+test('rejects an oversized body before reading it', async () => {
+  const { app } = await import('../src/app.ts')
+  const res = await app.request('/keiki/turn', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ padding: 'x'.repeat(6 * 1024 * 1024) }),
+  })
+  assert.equal(res.status, 413)
+})
